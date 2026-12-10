@@ -331,6 +331,28 @@ async function resolveRecrutador(codigo) {
 
 const UPDAY_MAX_VAGAS = 30;
 
+// Link de indicação (?indicador=<slug>, os mesmos links da /indicacao do CRM).
+// A página manda o endereço inteiro em origem_formulario; aqui só se grava quem
+// indicou (mesmos campos do Workshop). Não muda produto nem origem.
+async function stampIndicador(body) {
+  let slug = '';
+  try {
+    slug = new URL(String(body.origem_formulario || body.page || '')).searchParams.get('indicador') || '';
+  } catch {
+    return body;
+  }
+  slug = slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
+  if (!slug) return body;
+  let nome = null;
+  try {
+    const { rows } = await pool.query('SELECT name FROM dashboard.workshop_referral_links WHERE slug = $1', [slug]);
+    nome = rows[0]?.name || null;
+  } catch (err) {
+    console.error('Falha ao ler o link de indicação:', err);
+  }
+  return { ...body, indicador_workshop: slug, ...(nome ? { indicador_workshop_nome: nome } : {}) };
+}
+
 // ─── Endpoint principal: gravar inscrição no banco ─────────────────────────────
 app.post('/api/inscricao', async (req, res) => {
   try {
@@ -344,7 +366,7 @@ app.post('/api/inscricao', async (req, res) => {
 
     await ensureTable();
 
-    const body = { ...incoming };
+    const body = await stampIndicador({ ...incoming });
     COUPON_PAYLOAD_KEYS.forEach((key) => delete body[key]);
     const clientId = body.clientId || null;
     const treinamentoId = body.treinamento_id || body.training_id || body.treinamento || null;

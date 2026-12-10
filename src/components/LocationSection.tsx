@@ -1,3 +1,4 @@
+import { edition } from "@/lib/edition";
 import { MapPin, Clock } from "lucide-react";
 
 const LocationSection = () => {
@@ -36,7 +37,7 @@ const LocationSection = () => {
                   <Clock className="h-5 w-5 text-turquoise mt-1 flex-shrink-0" />
                   <div>
                     <p className="text-white font-semibold">Data e Horário do Evento</p>
-                    <p className="text-gray-400">20 e 21 de Fevereiro de 2027</p>
+                    <p className="text-gray-400">{edition.dateLong}</p>
                     <p className="text-gray-400">Sábado: 8:59h às 20:59h</p>
                     <p className="text-gray-400">Domingo: 8:59h às 18:59h</p>
                   </div>

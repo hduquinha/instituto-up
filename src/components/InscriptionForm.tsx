@@ -1,27 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { edition } from "@/lib/edition";
 import { CheckCircle2, ChevronLeft, Loader2 } from "lucide-react";
 
 const TRAINING_CONFIG = {
-  id: "3997",
-  name: "Inscrição UP Day - Fevereiro 2027",
+  id: edition.id,
+  name: edition.name,
   businessUnit: "InstitutoUP",
   leadSector: "instituto_up",
   leadOrigin: "up_day_plus",
   leadProduct: "UP Day Plus",
   leadEntry: "InstitutoUP / UP Day Plus",
-  dateDisplay: "20 e 21/02",
-  dateLong: "20 e 21 de Fevereiro de 2027",
-  startISO: "2027-02-20T08:59:00-03:00",
-  endISO: "2027-02-21T18:00:00-03:00",
+  dateDisplay: edition.dateDisplay,
+  dateLong: edition.dateLong,
+  startISO: edition.startISO,
+  endISO: edition.endISO,
   whatsappNumber: "551120901412",
-  whatsappMessage:
-    "Olá! Acabei de concluir minha inscrição do UP Day Fevereiro 2027 e gostaria de falar com a equipe.",
+  whatsappMessage: edition.whatsappMessage,
 };
 
 const INSCRICAO_URL = "/api/inscricao";
-const FORM_DATA_KEY = "instituto-up-inscricao-fevereiro-2027";
-const FORM_STEP_KEY = "instituto-up-inscricao-fevereiro-2027-step";
+const FORM_DATA_KEY = edition.storageKey;
+const FORM_STEP_KEY = `${edition.storageKey}-step`;
 const TOTAL_STEPS = 6;
 
 const STEP_TITLES = [

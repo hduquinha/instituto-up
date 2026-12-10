@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import Checkout from "./pages/Checkout";
+import { EDITIONS } from "./lib/edition";
 
 const queryClient = new QueryClient();
 
@@ -18,6 +19,9 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          {EDITIONS.map((e) => (
+            <Route key={e.slug} path={`/${e.slug}`} element={<Index />} />
+          ))}
           <Route path="/checkout-success" element={<CheckoutSuccess />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/checkout-failure" element={<CheckoutSuccess />} />

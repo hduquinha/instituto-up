@@ -1,3 +1,4 @@
+import { edition } from "@/lib/edition";
 import { Button } from "@/components/ui/button";
 import { Check, Star } from "lucide-react";
 import { scrollToInscricao } from "@/components/HeroSection";
@@ -5,7 +6,7 @@ import { scrollToInscricao } from "@/components/HeroSection";
 const PricingSection = () => {
   const features = [
     "2 dias de treinamento presencial intensivo",
-    "20 e 21 de Fevereiro de 2027 • Largo Nossa Senhora do Bom Parto, 163 - Tatuapé - São Paulo-SP",
+    `${edition.dateLong} • Largo Nossa Senhora do Bom Parto, 163 - Tatuapé - São Paulo-SP`,
     "Material físico + crachá personalizado",
     "Certificado de participação presencial",
     "Suporte durante todo o evento",

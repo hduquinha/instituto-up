@@ -1,3 +1,4 @@
+import { edition } from "@/lib/edition";
 import { ShieldCheck } from "lucide-react";
 import { scrollToInscricao } from "@/components/HeroSection";
 
@@ -13,7 +14,7 @@ const FinalCtaSection = () => {
           Sua <span className="text-turquoise">transformação</span> te espera
         </h2>
         <p className="mx-auto mb-8 max-w-2xl text-lg text-gray-300 md:text-xl">
-          20 e 21 de Fevereiro de 2027 em São Paulo-SP. Garanta sua vaga no 1º lote.
+          {edition.dateLong} em São Paulo-SP. Garanta sua vaga no 1º lote.
         </p>
 
         <button

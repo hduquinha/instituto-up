@@ -1,3 +1,4 @@
+import { edition } from "@/lib/edition";
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, HelpCircle } from 'lucide-react';
 
@@ -30,7 +31,7 @@ const FAQSection = () => {
     },
     {
       question: "Quando acontece o treinamento?",
-      answer: "O evento acontece nos dias 20 e 21 de fevereiro de 2027 em São Paulo-SP, no Largo Nossa Senhora do Bom Parto, 163 – Vila Gomes Cardim, Tatuapé. Horário: Sábado: 8:59h às 20:59h; Domingo: 8:59h às 18:59h. O programa é intensivo, desenvolvido para maximizar o aprendizado com intervalos estratégicos."
+      answer: `O evento acontece nos dias ${edition.dateLong.toLowerCase()} em São Paulo-SP, no Largo Nossa Senhora do Bom Parto, 163 – Vila Gomes Cardim, Tatuapé. Horário: Sábado: 8:59h às 20:59h; Domingo: 8:59h às 18:59h. O programa é intensivo, desenvolvido para maximizar o aprendizado com intervalos estratégicos.`
     },
     {
       question: "Preciso ter conhecimento prévio?",

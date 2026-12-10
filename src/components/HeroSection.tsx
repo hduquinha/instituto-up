@@ -1,3 +1,4 @@
+import { edition } from "@/lib/edition";
 import { Button } from "@/components/ui/button";
 import { CalendarDays, MapPin, Sparkles, ShieldCheck, Users } from "lucide-react";
 import heroBackground from "@/assets/hero-background.jpg";
@@ -30,7 +31,7 @@ const HeroSection = () => {
             <h2 className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold text-gray-200 sm:text-base md:text-lg">
               <span className="inline-flex items-center gap-1.5">
                 <CalendarDays className="h-4 w-4 text-turquoise" />
-                20 e 21 de Fevereiro
+                {edition.dateShort}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-turquoise" />

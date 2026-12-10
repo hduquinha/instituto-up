@@ -1,3 +1,4 @@
+import { edition } from "@/lib/edition";
 import { CalendarCheck, ClipboardPen, PhoneCall } from "lucide-react";
 
 const HowItWorksSection = () => {
@@ -15,7 +16,7 @@ const HowItWorksSection = () => {
     {
       icon: CalendarCheck,
       title: "3. Viva a experiência",
-      text: "20 e 21 de Fevereiro em São Paulo-SP: 2 dias de imersão que transformam.",
+      text: `${edition.dateShort} em São Paulo-SP: 2 dias de imersão que transformam.`,
     },
   ];
 
