@@ -15,7 +15,7 @@ const HowItWorksSection = () => {
     {
       icon: CalendarCheck,
       title: "3. Viva a experiência",
-      text: "05 e 06 de Dezembro em São Paulo-SP: 2 dias de imersão que transformam.",
+      text: "20 e 21 de Fevereiro em São Paulo-SP: 2 dias de imersão que transformam.",
     },
   ];
 

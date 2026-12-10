@@ -505,7 +505,7 @@ app.post('/api/inscricao', async (req, res) => {
         });
 
         // Garantir treinamento
-        const treinamentoCodigo = treinamentoId || dataTreinamento || '05 e 06/12';
+        const treinamentoCodigo = treinamentoId || dataTreinamento || '20 e 21/02';
         const treinamentoNome = body.treinamento_nome || `UP Day ${treinamentoCodigo}`;
         const treinamento = await ensureTreinamento(
           treinamentoCodigo,
@@ -579,7 +579,7 @@ app.post('/api/inscricao', async (req, res) => {
           page: body.page,
           referrer: body.referrer,
           dashboard_tags: body.dashboard_tags,
-          origem: 'landing-inscricao-outubro-2026',
+          origem: 'landing-inscricao-fevereiro-2027',
           clientId: clientId,
           timestamp: body.timestamp
         };

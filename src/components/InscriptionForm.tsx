@@ -4,24 +4,24 @@ import { CheckCircle2, ChevronLeft, Loader2 } from "lucide-react";
 
 const TRAINING_CONFIG = {
   id: "3997",
-  name: "Inscrição UP Day - Dezembro 2026",
+  name: "Inscrição UP Day - Fevereiro 2027",
   businessUnit: "InstitutoUP",
   leadSector: "instituto_up",
   leadOrigin: "up_day_plus",
   leadProduct: "UP Day Plus",
   leadEntry: "InstitutoUP / UP Day Plus",
-  dateDisplay: "05 e 06/12",
-  dateLong: "05 e 06 de Dezembro de 2026",
-  startISO: "2026-12-05T08:59:00-03:00",
-  endISO: "2026-12-06T18:00:00-03:00",
+  dateDisplay: "20 e 21/02",
+  dateLong: "20 e 21 de Fevereiro de 2027",
+  startISO: "2027-02-20T08:59:00-03:00",
+  endISO: "2027-02-21T18:00:00-03:00",
   whatsappNumber: "551120901412",
   whatsappMessage:
-    "Olá! Acabei de concluir minha inscrição do UP Day Dezembro 2026 e gostaria de falar com a equipe.",
+    "Olá! Acabei de concluir minha inscrição do UP Day Fevereiro 2027 e gostaria de falar com a equipe.",
 };
 
 const INSCRICAO_URL = "/api/inscricao";
-const FORM_DATA_KEY = "instituto-up-inscricao-outubro-2026";
-const FORM_STEP_KEY = "instituto-up-inscricao-outubro-2026-step";
+const FORM_DATA_KEY = "instituto-up-inscricao-fevereiro-2027";
+const FORM_STEP_KEY = "instituto-up-inscricao-fevereiro-2027-step";
 const TOTAL_STEPS = 7;
 
 const STEP_TITLES = [
@@ -575,7 +575,7 @@ const InscriptionForm = () => {
         Faça sua inscrição
       </h2>
       <p className="mt-1 text-sm text-gray-400">
-        UP Day • 05 e 06 de Dezembro de 2026 • São Paulo-SP
+        UP Day • 20 e 21 de Fevereiro de 2027 • São Paulo-SP
       </p>
 
       <div className="mt-5">
