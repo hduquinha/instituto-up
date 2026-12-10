@@ -22,7 +22,7 @@ const TRAINING_CONFIG = {
 const INSCRICAO_URL = "/api/inscricao";
 const FORM_DATA_KEY = "instituto-up-inscricao-fevereiro-2027";
 const FORM_STEP_KEY = "instituto-up-inscricao-fevereiro-2027-step";
-const TOTAL_STEPS = 7;
+const TOTAL_STEPS = 6;
 
 const STEP_TITLES = [
   "Identificação",
@@ -31,18 +31,11 @@ const STEP_TITLES = [
   "Experiência",
   "Pagamento",
   "Termos finais",
-  "Cupom e pagamento",
 ];
 
 type FormData = Record<string, string>;
 type FormErrors = Record<string, string>;
-type CouponResult = {
-  informado: boolean;
-  aplicado: boolean;
-  codigo: string;
-  motivo: "" | "invalido" | "expirado" | "esgotado";
-};
-type SubmissionResult = { ok?: boolean; cupom?: CouponResult };
+type SubmissionResult = { ok?: boolean };
 function onlyDigits(value: string) {
   return String(value || "").replace(/\D/g, "");
 }
@@ -197,8 +190,6 @@ const InscriptionForm = () => {
   const [errors, setErrors] = useState<FormErrors>({});
   const [sending, setSending] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
-  const [couponFeedback, setCouponFeedback] = useState<CouponResult | null>(null);
-  const [checkingCoupon, setCheckingCoupon] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const clientId = useMemo(
@@ -238,11 +229,8 @@ const InscriptionForm = () => {
   };
 
   const setField = (name: string, value: string) => {
-    if (name === "cupom") setCouponFeedback(null);
-    if (name === "tem_cupom" && value === "Não") setCouponFeedback(null);
     setData((prev) => {
       const next = { ...prev, [name]: value };
-      if (name === "tem_cupom" && value === "Não") next.cupom = "";
       saveProgress(next, currentStep);
       return next;
     });
@@ -309,15 +297,6 @@ const InscriptionForm = () => {
         }
         break;
       }
-      case 6: {
-        if (!get("tem_cupom")) {
-          nextErrors.tem_cupom = "Escolha se você tem um cupom.";
-        }
-        if (get("tem_cupom") === "Sim" && get("cupom").length < 3) {
-          nextErrors.cupom = "Digite o código do cupom.";
-        }
-        break;
-      }
     }
 
     setErrors(nextErrors);
@@ -379,6 +358,10 @@ const InscriptionForm = () => {
         } catch {
           /* corpo não-JSON */
         }
+        if (response.status === 409 && details) {
+          setStatusMessage(details);
+          return null;
+        }
         throw new Error(`HTTP ${response.status}${details ? ` - ${details}` : ""}`);
       }
       return (await response.json().catch(() => ({}))) as SubmissionResult;
@@ -389,47 +372,7 @@ const InscriptionForm = () => {
     }
   };
 
-  const couponMessage = (coupon: CouponResult | null) => {
-    if (!coupon) return "";
-    if (coupon.aplicado) return `Cupom ${coupon.codigo} válido! Sua inscrição fica sem custo — é só finalizar.`;
-    if (coupon.motivo === "expirado") return "Este cupom expirou.";
-    if (coupon.motivo === "esgotado") return "Este cupom já atingiu o limite de usos.";
-    return "Cupom não encontrado. Confira o código.";
-  };
-
-  const checkCoupon = async () => {
-    const rawCoupon = get("cupom");
-    if (rawCoupon.length < 3) {
-      setErrors((prev) => ({ ...prev, cupom: "Digite o código do cupom." }));
-      return;
-    }
-
-    setCheckingCoupon(true);
-    setCouponFeedback(null);
-    try {
-      const response = await fetch(INSCRICAO_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ _action: "validarCupom", cupom: rawCoupon }),
-      });
-      const result = (await response.json().catch(() => ({}))) as SubmissionResult;
-      const coupon = result.cupom || {
-        informado: true,
-        aplicado: false,
-        codigo: rawCoupon,
-        motivo: "invalido" as const,
-      };
-      if (coupon.aplicado) setField("cupom", coupon.codigo);
-      setCouponFeedback(coupon);
-    } catch (error) {
-      console.error("Erro ao verificar cupom:", error);
-      setCouponFeedback({ informado: true, aplicado: false, codigo: rawCoupon, motivo: "invalido" });
-    } finally {
-      setCheckingCoupon(false);
-    }
-  };
-
-  const showCheckoutHandoff = (coupon?: CouponResult) => {
+  const showCheckoutHandoff = () => {
     const completedName = get("nome_social") || get("nome");
     try {
       sessionStorage.setItem(
@@ -440,21 +383,7 @@ const InscriptionForm = () => {
       console.error("Erro ao guardar o nome da inscrição:", error);
     }
 
-    if (coupon?.aplicado && coupon.codigo) {
-      try {
-        sessionStorage.setItem(
-          "up-day:cupomAplicado",
-          JSON.stringify({ codigo: coupon.codigo, nome: completedName, em: new Date().toISOString() })
-        );
-      } catch (error) {
-        console.error("Erro ao guardar cupom aplicado:", error);
-      }
-      window.location.href = `/checkout-cupom.html?cupom=${encodeURIComponent(coupon.codigo)}`;
-      return;
-    }
-
-    const reason = coupon?.informado && coupon.motivo ? `?motivo=${encodeURIComponent(coupon.motivo)}` : "";
-    window.location.href = `/checkout-pagamento.html${reason}`;
+    window.location.href = "/checkout-pagamento.html";
   };
 
   const scrollToTop = () => {
@@ -473,7 +402,7 @@ const InscriptionForm = () => {
     if (isLast) {
       if (!result) return;
       clearProgress();
-      showCheckoutHandoff(result.cupom);
+      showCheckoutHandoff();
       return;
     }
 
@@ -750,8 +679,7 @@ const InscriptionForm = () => {
         {currentStep === 4 && (
           <div className="rounded-2xl border border-gray-700 bg-black/40 p-5 text-sm leading-relaxed text-gray-300">
             <h3 className="mb-2 text-lg font-bold text-white">Pagamento e confirmação</h3>
-            <p>Na última etapa, você poderá informar um cupom de cortesia ou seguir para o pagamento normal.</p>
-            <p className="mt-2">Com um cupom válido, sua inscrição é confirmada sem custo. Sem cupom, o link seguro de pagamento será exibido na sequência.</p>
+            <p>Ao finalizar a inscrição, você seguirá para a etapa de pagamento para garantir sua vaga.</p>
             <p className="mt-3">
               <strong className="text-white">Obs.:</strong> Não é permitida a participação de
               gestantes. Outras condições especiais, consulte nossa equipe.
@@ -817,61 +745,6 @@ const InscriptionForm = () => {
               </label>
               {fieldError("cancelamento_ciente")}
             </div>
-          </>
-        )}
-
-        {currentStep === 6 && (
-          <>
-            <div>
-              <span className="mb-1.5 block text-sm font-semibold text-gray-200">
-                Você tem um cupom de desconto?<span className="text-turquoise"> *</span>
-              </span>
-              {radioGroup("tem_cupom", [
-                { value: "Sim", label: "Sim, tenho um cupom" },
-                { value: "Não", label: "Não tenho cupom" },
-              ], 1)}
-              {fieldError("tem_cupom")}
-            </div>
-
-            {data.tem_cupom === "Sim" && (
-              <div className="rounded-2xl border border-gray-700 bg-black/40 p-4">
-                <label htmlFor="insc-cupom" className="mb-1.5 block text-sm font-semibold text-gray-200">
-                  Código do cupom
-                </label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    id="insc-cupom"
-                    name="cupom"
-                    type="text"
-                    placeholder="DIGITE O CÓDIGO"
-                    value={data.cupom || ""}
-                    onChange={(event) => setField("cupom", event.target.value)}
-                    className={inputClass}
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={checkCoupon}
-                    disabled={checkingCoupon}
-                    className="h-auto border-turquoise px-5 py-3 text-turquoise hover:bg-turquoise hover:text-black"
-                  >
-                    {checkingCoupon ? "VERIFICANDO..." : "APLICAR"}
-                  </Button>
-                </div>
-                {fieldError("cupom")}
-                {couponFeedback && (
-                  <p className={`mt-3 text-sm font-semibold ${couponFeedback.aplicado ? "text-emerald-400" : "text-red-400"}`}>
-                    {couponMessage(couponFeedback)}
-                  </p>
-                )}
-              </div>
-            )}
-
-            <p className="rounded-xl border border-gray-700 bg-black/30 p-3 text-sm text-gray-300">
-              {data.tem_cupom === "Sim"
-                ? "Ao finalizar, conferiremos o cupom novamente no servidor."
-                : "Ao finalizar, você seguirá para a etapa de pagamento."}
-            </p>
           </>
         )}
 

@@ -613,29 +613,6 @@
         font-weight: 700;
       }
 
-      .coupon-feedback {
-        display: none;
-        margin: 12px 0 0;
-        padding: 12px 14px;
-        border-radius: 14px;
-        font-size: 0.88rem;
-        font-weight: 750;
-      }
-
-      .coupon-feedback.is-ok {
-        display: block;
-        border: 1px solid rgba(32, 132, 104, 0.32);
-        background: rgba(37, 165, 124, 0.1);
-        color: #146349;
-      }
-
-      .coupon-feedback.is-err {
-        display: block;
-        border: 1px solid rgba(192, 62, 48, 0.28);
-        background: rgba(192, 62, 48, 0.08);
-        color: #9b3329;
-      }
-
       .actions {
         display: flex;
         justify-content: space-between;
@@ -786,12 +763,11 @@
               <div class="dot" data-step="3">4</div>
               <div class="dot" data-step="4">5</div>
               <div class="dot" data-step="5">6</div>
-              <div class="dot" data-step="6">7</div>
             </div>
             <div class="progress-rail" aria-hidden="true">
               <div id="progressFill"></div>
             </div>
-            <div id="progressText">Etapa 1 de 7 • Identificação</div>
+            <div id="progressText">Etapa 1 de 6 • Identificação</div>
           </div>
 
           <form id="msForm" novalidate>
@@ -1101,14 +1077,13 @@
                   <div class="step-kicker">Etapa 5</div>
                   <h3 class="step-title">Pagamento e confirmação da vaga</h3>
                   <p class="step-text">
-                    Na última etapa, você escolherá entre usar um cupom de cortesia ou seguir para o pagamento normal.
+                    Ao finalizar a inscrição, você seguirá para a etapa de pagamento.
                   </p>
                 </div>
 
                 <div class="info-box">
                   <h3>Pagamento</h3>
-                  <p>Com um cupom válido, sua inscrição fica confirmada sem custo.</p>
-                  <p>Sem cupom, você seguirá para o link seguro de pagamento após concluir o formulário.</p>
+                  <p>Você seguirá para o link seguro de pagamento após concluir o formulário.</p>
                   <p>
                     <strong>Obs.:</strong> Não é permitida a participação de gestantes.
                     Outras condições especiais, consulte nossa equipe.
@@ -1183,53 +1158,6 @@
               </div>
             </div>
 
-            <div class="form-step" data-step="6">
-              <div class="step-panel">
-                <div class="step-header">
-                  <div class="step-kicker">Etapa 7</div>
-                  <h3 class="step-title">Cupom e pagamento</h3>
-                  <p class="step-text">
-                    Escolha como deseja concluir sua inscrição.
-                  </p>
-                </div>
-
-                <div class="field">
-                  <div class="question-label required">Você tem um cupom de desconto?</div>
-                  <div class="choice-list">
-                    <label>
-                      <input type="radio" name="tem_cupom" value="Sim" />
-                      Sim, tenho um cupom
-                    </label>
-                    <label>
-                      <input type="radio" name="tem_cupom" value="Não" />
-                      Não tenho cupom
-                    </label>
-                  </div>
-                  <div class="error" data-for="tem_cupom"></div>
-                </div>
-
-                <div class="field" id="couponField" hidden>
-                  <label class="required" for="cupom">Código do cupom</label>
-                  <div class="actions">
-                    <input id="cupom" name="cupom" type="text" placeholder="DIGITE O CÓDIGO" autocomplete="off" />
-                    <button type="button" class="btn btn-secondary" id="couponApply">APLICAR</button>
-                  </div>
-                  <div class="coupon-feedback" id="couponFeedback" aria-live="polite"></div>
-                  <div class="error" data-for="cupom"></div>
-                </div>
-
-                <p class="note" id="checkoutNote">
-                  Ao finalizar, você será encaminhado para a etapa de pagamento.
-                </p>
-
-                <div class="actions">
-                  <button type="button" class="btn btn-secondary" data-back>Voltar</button>
-                  <button type="button" class="btn btn-primary" data-next>
-                    Finalizar inscrição
-                  </button>
-                </div>
-              </div>
-            </div>
           </form>
         </section>
       </div>
@@ -1261,7 +1189,6 @@
           "Experiência",
           "Pagamento",
           "Termos finais",
-          "Cupom e pagamento",
         ];
 
         const STEP_MESSAGES = [
@@ -1271,10 +1198,9 @@
           "Complete os detalhes da sua experiência no treinamento.",
           "Revise como será a confirmação da sua vaga.",
           "Revise e aceite os termos do treinamento.",
-          "Escolha se você tem cupom antes de finalizar.",
         ];
 
-        const TOTAL_STEPS = 7;
+        const TOTAL_STEPS = 6;
         const INSCRICAO_URL = "/api/inscricao";
         const form = document.getElementById("msForm");
         const steps = Array.from(document.querySelectorAll(".form-step"));
@@ -1284,11 +1210,6 @@
         const statusBanner = document.getElementById("status-banner");
         const ctaOpen = document.getElementById("cta-open");
         const socialNameField = document.getElementById("socialNameField");
-        const couponField = document.getElementById("couponField");
-        const couponInput = document.getElementById("cupom");
-        const couponApply = document.getElementById("couponApply");
-        const couponFeedback = document.getElementById("couponFeedback");
-        const checkoutNote = document.getElementById("checkoutNote");
         const clientId =
           window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
         const searchParams = new URLSearchParams(window.location.search);
@@ -1472,7 +1393,6 @@
           updateProgress();
           syncSelectableStates();
           toggleSocialNameField();
-          toggleCouponField();
         }
 
         function syncSelectableStates() {
@@ -1496,70 +1416,6 @@
               error.textContent = "";
               error.style.display = "none";
             }
-          }
-        }
-
-        function couponMessage(coupon) {
-          if (coupon && coupon.aplicado) {
-            return `Cupom ${coupon.codigo} válido! Sua inscrição fica sem custo — é só finalizar.`;
-          }
-          if (coupon && coupon.motivo === "expirado") return "Este cupom expirou.";
-          if (coupon && coupon.motivo === "esgotado") return "Este cupom já atingiu o limite de usos.";
-          return "Cupom não encontrado. Confira o código.";
-        }
-
-        function setCouponFeedback(message, kind) {
-          if (!couponFeedback) return;
-          couponFeedback.textContent = message || "";
-          couponFeedback.className = `coupon-feedback${kind ? ` is-${kind}` : ""}`;
-        }
-
-        function toggleCouponField() {
-          const selected = form.querySelector('input[name="tem_cupom"]:checked');
-          const hasCoupon = selected && selected.value === "Sim";
-          if (couponField) couponField.hidden = !hasCoupon;
-
-          if (checkoutNote) {
-            checkoutNote.textContent = hasCoupon
-              ? "Com um cupom válido, sua inscrição fica confirmada ao finalizar — sem pagamento."
-              : "Ao finalizar, você será encaminhado para a etapa de pagamento.";
-          }
-
-          if (!hasCoupon && couponInput) {
-            couponInput.value = "";
-            setCouponFeedback("", "");
-            const error = form.querySelector('[data-for="cupom"]');
-            if (error) {
-              error.textContent = "";
-              error.style.display = "none";
-            }
-          }
-        }
-
-        async function checkCoupon() {
-          const rawCoupon = couponInput ? couponInput.value.trim() : "";
-          if (rawCoupon.length < 3) {
-            setError(steps[currentStep], "cupom", "Digite o código do cupom.");
-            return;
-          }
-
-          if (couponApply) couponApply.disabled = true;
-          setCouponFeedback("Verificando cupom...", "");
-          try {
-            const response = await fetch(INSCRICAO_URL, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", Accept: "application/json" },
-              body: JSON.stringify({ _action: "validarCupom", cupom: rawCoupon }),
-            });
-            const result = await response.json().catch(() => ({}));
-            const coupon = result && result.cupom;
-            if (coupon && coupon.aplicado && couponInput) couponInput.value = coupon.codigo;
-            setCouponFeedback(couponMessage(coupon), coupon && coupon.aplicado ? "ok" : "err");
-          } catch (error) {
-            console.error("Erro ao verificar cupom:", error);
-            setCouponFeedback("Não foi possível verificar agora. Você pode finalizar e o código será conferido no envio.", "err");
-          } finally {
-            if (couponApply) couponApply.disabled = false;
           }
         }
 
@@ -1683,19 +1539,6 @@
               }
               break;
             }
-
-            case 6: {
-              data.tem_cupom = checkedValue(stepEl, "tem_cupom");
-              if (!data.tem_cupom) {
-                fail("tem_cupom", "Escolha se você tem um cupom.");
-              }
-
-              data.cupom = getValue(stepEl, "cupom");
-              if (data.tem_cupom === "Sim" && data.cupom.length < 3) {
-                fail("cupom", "Digite o código do cupom.");
-              }
-              break;
-            }
           }
 
           return { valid, data };
@@ -1810,6 +1653,10 @@
                 const errorBody = await response.json();
                 details = errorBody?.details || errorBody?.error || "";
               } catch {}
+              if (response.status === 409 && details) {
+                statusBanner.textContent = details;
+                return null;
+              }
               throw new Error(`HTTP ${response.status}${details ? ` - ${details}` : ""}`);
             }
 
@@ -1826,7 +1673,7 @@
           }
         }
 
-        function showCheckoutHandoff(coupon) {
+        function showCheckoutHandoff() {
           const config = window.UP_DAY_CHECKOUT_CONFIG || {};
           const completedName = allData.nome_social || allData.nome || "";
           try {
@@ -1838,27 +1685,7 @@
             console.error("Erro ao guardar o nome da inscrição:", error);
           }
 
-          if (coupon && coupon.aplicado && coupon.codigo) {
-            try {
-              sessionStorage.setItem(
-                "up-day:cupomAplicado",
-                JSON.stringify({
-                  codigo: coupon.codigo,
-                  nome: completedName,
-                  em: new Date().toISOString(),
-                })
-              );
-            } catch (error) {
-              console.error("Erro ao guardar cupom aplicado:", error);
-            }
-            window.location.href = `${config.paginaCupom || "/checkout-cupom.html"}?cupom=${encodeURIComponent(coupon.codigo)}`;
-            return;
-          }
-
-          const reason = coupon && coupon.informado && coupon.motivo
-            ? `?motivo=${encodeURIComponent(coupon.motivo)}`
-            : "";
-          window.location.href = `${config.paginaPagamento || "/checkout-pagamento.html"}${reason}`;
+          window.location.href = config.paginaPagamento || "/checkout-pagamento.html";
         }
 
         async function goNext() {
@@ -1874,7 +1701,7 @@
             const result = await sendStepPayload(data, true);
             if (!result) return;
             clearProgress();
-            showCheckoutHandoff(result.cupom);
+            showCheckoutHandoff();
             return;
           }
 
@@ -1967,17 +1794,8 @@
         form.addEventListener("change", () => {
           syncSelectableStates();
           toggleSocialNameField();
-          toggleCouponField();
           saveProgress();
         });
-
-        if (couponInput) {
-          couponInput.addEventListener("input", () => setCouponFeedback("", ""));
-        }
-
-        if (couponApply) {
-          couponApply.addEventListener("click", checkCoupon);
-        }
 
         document.querySelectorAll("[data-next]").forEach((button) => {
           button.addEventListener("click", goNext);

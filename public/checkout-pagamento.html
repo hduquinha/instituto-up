@@ -38,10 +38,6 @@
           ? `Olá! Meu nome é ${registrationName}. Acabei de concluir minha inscrição e gostaria de falar com a equipe.`
           : 'Olá! Acabei de concluir minha inscrição e gostaria de falar com a equipe.';
         document.getElementById('whatsapp-link').href = `https://wa.me/${config.whatsappNumber || '551120901413'}?text=${encodeURIComponent(whatsappMessage)}`;
-        const reason = new URLSearchParams(location.search).get('motivo');
-        if (reason === 'invalido') document.getElementById('lead').textContent = 'O cupom informado não foi aceito. Sua inscrição foi registrada; conclua o pagamento para garantir a vaga.';
-        if (reason === 'expirado') document.getElementById('lead').textContent = 'O cupom informado expirou. Sua inscrição foi registrada; conclua o pagamento para garantir a vaga.';
-        if (reason === 'esgotado') document.getElementById('lead').textContent = 'O cupom informado atingiu o limite de usos. Sua inscrição foi registrada; conclua o pagamento para garantir a vaga.';
         if (!paymentUrl) return;
         button.href = paymentUrl;
         button.hidden = false;
